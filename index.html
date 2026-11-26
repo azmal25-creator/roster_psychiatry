@@ -452,6 +452,171 @@
       .col-consultant { width: 155px; }
       .col-designation { width: 105px; }
     }
+
+    /* ===== Modern responsive visual refresh (functionality unchanged) ===== */
+    :root{
+      --primary:#087f5b;--primary-dark:#075b43;--bg:#eef3f8;--card:#ffffff;
+      --border:#dbe4ec;--danger:#c62828;--text:#172b3a;
+      --shadow:0 10px 28px rgba(20,45,65,.08);
+    }
+    body{padding:clamp(10px,2vw,24px);background:linear-gradient(135deg,#edf4f5 0%,#f4f6fb 55%,#edf2f7 100%);font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif}
+    .toolbar,.panel,.sheet-wrapper{max-width:1180px;border:1px solid rgba(203,216,226,.9);border-radius:16px;box-shadow:var(--shadow)}
+    .toolbar{padding:18px;background:rgba(255,255,255,.96);position:relative}
+    .toolbar:before{content:"";display:block;height:4px;position:absolute;top:0;left:18px;right:18px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#087f5b,#35a58a,#7cc8b3)}
+    .toolbar-row{gap:14px}
+    .toolbar-group{gap:9px}
+    .toolbar label{color:#415568;font-size:12px;letter-spacing:.02em}
+    .toolbar select,.toolbar input[type=number],.toolbar input[type=text],#managePanel input,#managePanel select,#settingsPanel input{
+      min-height:38px;border:1px solid #d3dee7;border-radius:9px;padding:8px 11px;outline:none;transition:border-color .18s,box-shadow .18s
+    }
+    input:focus,select:focus{border-color:#36a58a!important;box-shadow:0 0 0 3px rgba(8,127,91,.12)}
+    .btn{min-height:36px;border-radius:9px;padding:8px 13px;box-shadow:0 2px 4px rgba(15,40,55,.06);transition:transform .15s,filter .15s,box-shadow .15s}
+    .btn:hover{opacity:1;filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 5px 12px rgba(15,40,55,.12)}
+    .btn-primary{background:linear-gradient(135deg,#087f5b,#0a9870)}
+    .btn-blue{background:linear-gradient(135deg,#2563eb,#397be9)}
+    .btn-amber{background:linear-gradient(135deg,#b7791f,#d69e2e)}
+    .btn-dark{background:linear-gradient(135deg,#334155,#475569)}
+    .btn-outline{border:1px solid #d3dee7;color:#294254;background:#f9fbfc}
+    .btn-danger{background:#fff1f1;color:#b42318;border:1px solid #ffd4d4}
+    #saveStatusText{padding:6px 10px;border-radius:99px;background:#e9f7f1;color:#08734f;font-weight:700}
+    .panel{padding:20px;background:#fff}
+    .panel h3{font-size:15px;color:#075b43;border-bottom:1px solid #e8eef2;padding-bottom:10px}
+    .panel-grid{gap:20px}
+    .list-box{border:1px solid #e1e9ef;border-radius:11px;background:#fbfdfe;padding:7px;max-height:300px}
+    .list-item{padding:9px 10px;border-bottom:1px solid #edf1f4;border-radius:7px}
+    .list-item:hover{background:#f2f8f6}
+    .badge{padding:4px 9px;border-radius:99px;background:#e9f2ff;color:#2457a7}
+    .badge-prof{background:#e5f6ed;color:#08734f}
+    .sheet-wrapper{padding:clamp(12px,2.2vw,26px);background:#fff;overflow-x:auto}
+    .roster-sheet{min-width:780px}
+    .uni-header{border-bottom:2px solid #087f5b;padding:4px 0 12px;margin-bottom:12px;gap:18px}
+    .uni-logo-box{width:72px;height:72px}
+    .uni-bn{font-size:clamp(19px,2.3vw,25px);letter-spacing:.01em;color:#087f5b}
+    .uni-en{font-size:clamp(18px,2vw,23px);font-weight:700}
+    .uni-dept{font-size:14px;color:#415568}
+    .roster-subtitle{font-size:12px;line-height:1.5;margin:10px 0 13px;color:#203747}
+    table.roster-table{font-size:12px;border-collapse:separate;border-spacing:0;border:1px solid #53616b;border-radius:8px;overflow:hidden}
+    table.roster-table th,table.roster-table td{padding:7px 8px;border-right:1px solid #7c8790;border-bottom:1px solid #7c8790;line-height:1.35}
+    table.roster-table th{background:#e8edf1;color:#1d2d38;font-size:12px}
+    table.roster-table tr:last-child td{border-bottom:0}
+    table.roster-table th:last-child,table.roster-table td:last-child{border-right:0}
+    tr.row-off td{background:#fff7f7}
+    .cell-select{min-height:32px;border:1px solid #d6e0e7;border-radius:7px;padding:5px 7px;background:#fbfdfd}
+    .holiday-toggle{padding:3px 6px;border-radius:6px;background:#fff4e5;color:#925b08}
+    .res-chip{background:#eaf7f1;border:1px solid #c7e9d8;color:#126447;border-radius:99px;padding:4px 8px}
+    .res-add-select{min-height:29px;border:1px dashed #93b8a8;border-radius:7px;background:#fbfffd}
+    .toast{border-radius:11px;box-shadow:0 8px 24px #0002}
+    @media(max-width:700px){
+      body{padding:9px}
+      .toolbar,.panel{padding:13px;border-radius:13px}
+      .toolbar-row{align-items:stretch}
+      .toolbar-group{width:100%}
+      .toolbar-group .btn{flex:1 1 auto;justify-content:center}
+      .toolbar select,.toolbar input[type=number]{flex:1;min-width:90px}
+      .panel-grid{grid-template-columns:1fr}
+      .sheet-wrapper{padding:10px;border-radius:12px}
+      .uni-header{gap:9px}
+      .uni-logo-box{width:52px;height:52px}
+      .uni-bn{font-size:17px}.uni-en{font-size:16px}.uni-dept{font-size:11px}
+      .roster-subtitle{font-size:10px}
+    }
+    @media print{
+      body{background:#fff!important}
+      .toolbar,.panel,.sheet-wrapper{box-shadow:none;border-radius:0;border:0}
+      .sheet-wrapper{padding:0}
+      table.roster-table{border-radius:0}
+      table.roster-table th,table.roster-table td{padding:3px 4px}
+    }
+
+
+    /* A4 full-page roster: keep all dates and expand the table to use the page */
+    @page { size: A4 portrait; margin: 5mm 6mm; }
+    body.pdf-exporting .roster-sheet {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    body.pdf-exporting .uni-header { margin: 0 0 5px !important; padding: 0 0 5px !important; }
+    body.pdf-exporting .uni-bn { font-size: 18px !important; line-height: 1.1 !important; }
+    body.pdf-exporting .uni-en { font-size: 17px !important; line-height: 1.1 !important; }
+    body.pdf-exporting .uni-dept { font-size: 10px !important; }
+    body.pdf-exporting .uni-logo-box { width: 48px !important; height: 48px !important; }
+    body.pdf-exporting .roster-subtitle { font-size: 8.5px !important; margin: 4px 0 6px !important; }
+    body.pdf-exporting table.roster-table {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 250mm !important;
+      table-layout: fixed !important;
+      font-size: 8.5px !important;
+      border-collapse: collapse !important;
+    }
+    body.pdf-exporting table.roster-table th,
+    body.pdf-exporting table.roster-table td {
+      padding: 2px 3px !important;
+      line-height: 1.14 !important;
+      vertical-align: middle !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    @media print {
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      body { zoom: 1 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: inline !important; }
+      .sheet-wrapper {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+      .roster-sheet {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .uni-header { margin: 0 0 5px !important; padding: 0 0 5px !important; }
+      .uni-bn { font-size: 18px !important; line-height: 1.1 !important; }
+      .uni-en { font-size: 17px !important; line-height: 1.1 !important; }
+      .uni-dept { font-size: 10px !important; line-height: 1.1 !important; }
+      .uni-logo-box { width: 48px !important; height: 48px !important; }
+      .roster-subtitle { font-size: 8.5px !important; margin: 4px 0 6px !important; line-height: 1.15 !important; }
+      table.roster-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 250mm !important;
+        table-layout: fixed !important;
+        font-size: 8.5px !important;
+        border-collapse: collapse !important;
+      }
+      table.roster-table th, table.roster-table td {
+        padding: 2px 3px !important;
+        line-height: 1.14 !important;
+        overflow-wrap: anywhere !important;
+        vertical-align: middle !important;
+        border: 1px solid #222 !important;
+      }
+      table.roster-table th {
+        background: #dfdfdf !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .col-date { width: 61px !important; }
+      .col-day { width: 58px !important; }
+      .col-consultant { width: 145px !important; }
+      .col-designation { width: 100px !important; }
+      tr, th, td { break-inside: avoid !important; page-break-inside: avoid !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -463,7 +628,7 @@
         <label>Month:</label>
         <select id="monthSelect"></select>
         <label>Year:</label>
-        <input type="number" id="yearInput" min="2024" max="2035" style="width: 80px;" />
+        <select id="yearInput" aria-label="Select year" style="width: 100px;"></select>
         <button class="btn btn-amber" onclick="autoFillTeachers()" title="শনিবারে ৪ জন প্রফেসর ও অন্যান্য দিনে বাকি ৬ জন শিক্ষক বসান">
           ⚡ Auto-Fill Teachers
         </button>
@@ -689,7 +854,15 @@
       });
 
       mSel.value = currentMonth;
-      document.getElementById("yearInput").value = currentYear;
+      const yearSel = document.getElementById("yearInput");
+      for (let year = 2020; year <= 2049; year++) {
+        const opt = document.createElement("option");
+        opt.value = year;
+        opt.textContent = year;
+        yearSel.appendChild(opt);
+      }
+      if (currentYear < 2020 || currentYear > 2049) currentYear = 2026;
+      yearSel.value = currentYear;
 
       mSel.addEventListener("change", () => {
         currentMonth = parseInt(mSel.value, 10);
@@ -698,7 +871,7 @@
 
       document.getElementById("yearInput").addEventListener("change", (e) => {
         const y = parseInt(e.target.value, 10);
-        if (y >= 2020 && y <= 2050) {
+        if (y >= 2020 && y <= 2049) {
           currentYear = y;
           loadMonthRoster();
         }
@@ -1192,7 +1365,7 @@
       const element = document.getElementById("rosterSheet");
       const mName = MONTH_NAMES[currentMonth];
       const opt = {
-        margin: [6, 7, 6, 7],
+        margin: [5, 6, 5, 6],
         filename: `Psychiatry_Roster_${mName}_${currentYear}.pdf`,
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
