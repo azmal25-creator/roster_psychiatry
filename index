@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Duty Roster - Dept. of Psychiatry, BMU</title>
+  <!-- html2pdf.js for Direct PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #0b7a3e;
+      --primary-dark: #07582c;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --border: #d0d7d3;
+      --danger: #c62828;
+      --text: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, "Noto Sans Bengali", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Screen Control Toolbar */
+    .toolbar {
+      max-width: 1100px;
+      margin: 0 auto 14px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toolbar select,
+    .toolbar input[type="number"],
+    .toolbar input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-amber { background: #b45309; color: #fff; }
+    .btn-dark { background: #374151; color: #fff; }
+    .btn-outline { background: #fff; color: #333; border: 1px solid #bbb; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    /* Management Drawer / Panels */
+    .panel {
+      max-width: 1100px;
+      margin: 0 auto 14px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: none;
+    }
+
+    .panel.open {
+      display: block;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .panel h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #eee;
+      padding-bottom: 6px;
+    }
+
+    .list-box {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 6px;
+      background: #fafafa;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+      gap: 6px;
+    }
+
+    .list-item:last-child { border-bottom: none; }
+
+    .badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+    }
+
+    .badge-prof {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Printable Roster Sheet */
+    .sheet-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 18px 22px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      overflow-x: auto;
+    }
+
+    .roster-sheet {
+      width: 100%;
+      min-width: 780px;
+      color: #000;
+      background: #fff;
+    }
+
+    /* Official Header */
+    .uni-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border-bottom: 2px solid #0b7a3e;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .uni-logo-box {
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .uni-logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .uni-title-box {
+      text-align: center;
+    }
+
+    .uni-bn {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0b7a3e;
+      line-height: 1.2;
+    }
+
+    .uni-en {
+      font-size: 20px;
+      font-weight: 600;
+      color: #111;
+      line-height: 1.2;
+    }
+
+    .uni-dept {
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+      margin-top: 2px;
+    }
+
+    .roster-subtitle {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin: 6px 0 8px 0;
+      color: #000;
+    }
+
+    /* Roster Table */
+    table.roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    table.roster-table th,
+    table.roster-table td {
+      border: 1px solid #333;
+      padding: 4px 6px;
+      vertical-align: middle;
+    }
+
+    table.roster-table th {
+      background-color: #dfdfdf;
+      font-weight: 700;
+      font-style: italic;
+      text-align: center;
+      color: #000;
+    }
+
+    .col-date { width: 92px; text-align: center; white-space: nowrap; }
+    .col-day { width: 85px; text-align: center; }
+    .col-consultant { width: 220px; }
+    .col-designation { width: 140px; }
+    .col-residents { width: auto; }
+
+    tr.row-off td {
+      background-color: #fff8f8;
+    }
+
+    .text-red {
+      color: #cc0000 !important;
+      font-weight: 600;
+    }
+
+    /* Interactive Cell Controls (Hidden on Print) */
+    .cell-select {
+      width: 100%;
+      padding: 4px;
+      font-size: 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+    }
+
+    .holiday-toggle {
+      margin-top: 3px;
+      font-size: 10.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .resident-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .res-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #eef6f0;
+      border: 1px solid #b7dec4;
+      color: #0f5132;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    .res-chip button {
+      border: none;
+      background: none;
+      color: #b91c1c;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .res-add-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .res-add-select {
+      padding: 3px 5px;
+      font-size: 11.5px;
+      border: 1px dashed #888;
+      border-radius: 4px;
+      background: #fafafa;
+      max-width: 170px;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 9999;
+    }
+
+    .toast.show { opacity: 1; }
+
+    /* Print & PDF Export Styling */
+    @page {
+      size: A4 portrait;
+      margin: 7mm 8mm;
+    }
+
+    body.pdf-exporting {
+      background: #fff;
+      padding: 0;
+    }
+
+    body.pdf-exporting .no-print {
+      display: none !important;
+    }
+
+    body.pdf-exporting .print-only {
+      display: inline !important;
+    }
+
+    body.pdf-exporting .sheet-wrapper {
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      max-width: 100%;
+    }
+
+    body.pdf-exporting .roster-sheet {
+      min-width: 100%;
+    }
+
+    body.pdf-exporting table.roster-table {
+      font-size: 9.5px;
+    }
+
+    body.pdf-exporting table.roster-table th,
+    body.pdf-exporting table.roster-table td {
+      padding: 2.2px 4px;
+      line-height: 1.22;
+    }
+
+    body.pdf-exporting tr.row-off td {
+      background-color: #fff !important;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: inline !important;
+      }
+      .sheet-wrapper {
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+        max-width: 100%;
+        overflow: visible;
+      }
+      .roster-sheet {
+        min-width: 100%;
+      }
+      .uni-bn { font-size: 19px; }
+      .uni-en { font-size: 17px; }
+      .uni-dept { font-size: 11.5px; }
+      .uni-logo-box { width: 54px; height: 54px; }
+      .roster-subtitle { font-size: 10px; margin: 4px 0 6px 0; }
+      table.roster-table {
+        font-size: 9.2px;
+      }
+      table.roster-table th,
+      table.roster-table td {
+        padding: 2px 4px;
+        line-height: 1.2;
+        border: 1px solid #222;
+      }
+      table.roster-table th {
+        background-color: #dfdfdf !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      tr.row-off td {
+        background-color: #fff !important;
+      }
+      .col-date { width: 68px; }
+      .col-day { width: 65px; }
+      .col-consultant { width: 155px; }
+      .col-designation { width: 105px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP CONTROLS -->
+  <div class="toolbar no-print">
+    <div class="toolbar-row" style="margin-bottom: 10px;">
+      <div class="toolbar-group">
+        <label>Month:</label>
+        <select id="monthSelect"></select>
+        <label>Year:</label>
+        <input type="number" id="yearInput" min="2024" max="2035" style="width: 80px;" />
+        <button class="btn btn-amber" onclick="autoFillTeachers()" title="শনিবারে ৪ জন প্রফেসর ও অন্যান্য দিনে বাকি ৬ জন শিক্ষক বসান">
+          ⚡ Auto-Fill Teachers
+        </button>
+        <button class="btn btn-outline" onclick="clearCurrentMonth()" title="এই মাসের এন্ট্রি মুছুন">
+          🗑️ Clear Month
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn btn-primary" onclick="saveRoster(true)">💾 Save</button>
+        <button class="btn btn-blue" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn btn-dark" onclick="downloadPDF()">⬇️ Download PDF</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row" style="border-top: 1px solid #eee; padding-top: 10px;">
+      <div class="toolbar-group">
+        <button class="btn btn-outline btn-sm" onclick="togglePanel('managePanel')">
+          👥 Manage Teachers (10) & Residents
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="togglePanel('summaryPanel')">
+          📊 Duty Count Summary (Teachers & Residents)
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="togglePanel('settingsPanel')">
+          ⚙️ Header / Logo / Backup
+        </button>
+      </div>
+      <div style="font-size: 12px; color: #555;" id="saveStatusText">Auto-saved</div>
+    </div>
+  </div>
+
+  <!-- MANAGE TEACHERS & RESIDENTS PANEL -->
+  <div id="managePanel" class="panel no-print">
+    <div class="panel-grid">
+      <!-- Teachers -->
+      <div>
+        <h3>👨‍⚕️ Teachers / Consultants (10 জন)</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <input type="text" id="newTeacherName" placeholder="Consultant Name" style="flex:1; min-width:140px;" />
+          <select id="newTeacherDesig">
+            <option value="Professor">Professor</option>
+            <option value="Associate Professor">Associate Professor</option>
+            <option value="Assistant Professor">Assistant Professor</option>
+          </select>
+          <select id="newTeacherDefaultDay" title="অটো-ফিলের জন্য নির্দিষ্ট দিন">
+            <option value="">Any / Rotation</option>
+            <option value="Sat">Sat (Prof)</option>
+            <option value="Sun">Sun</option>
+            <option value="Mon">Mon</option>
+            <option value="Tue">Tue</option>
+            <option value="Wed">Wed</option>
+            <option value="Thu">Thu</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="addTeacher()">+ Add</button>
+        </div>
+        <div class="list-box" id="teacherListBox"></div>
+      </div>
+
+      <!-- Residents -->
+      <div>
+        <h3>🩺 Residents List</h3>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" id="newResidentName" placeholder="e.g. Dr. Tamanna" style="flex:1;" onkeydown="if(event.key==='Enter') addResident()" />
+          <button class="btn btn-primary btn-sm" onclick="addResident()">+ Add Resident</button>
+        </div>
+        <div class="list-box" id="residentListBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY PANEL -->
+  <div id="summaryPanel" class="panel no-print">
+    <div class="panel-grid">
+      <div>
+        <h3>📊 Teacher Monthly Duty Count</h3>
+        <div class="list-box" id="teacherSummaryBox"></div>
+      </div>
+      <div>
+        <h3>📊 Resident Monthly Duty Count (সুবিধামতো বণ্টন দেখুন)</h3>
+        <div class="list-box" id="residentSummaryBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & BACKUP PANEL -->
+  <div id="settingsPanel" class="panel no-print">
+    <div class="panel-grid">
+      <div>
+        <h3>⚙️ Roster Header & Room Settings</h3>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+          <div>
+            <label>Building & Room:</label><br />
+            <input type="text" id="cfgLocation" style="width:100%;" onchange="saveConfig()" />
+          </div>
+          <div>
+            <label>Time:</label><br />
+            <input type="text" id="cfgTime" style="width:100%;" onchange="saveConfig()" />
+          </div>
+          <div>
+            <label>University Logo Upload (Optional - অফিশিয়াল লোগো ইমেজ দিন):</label><br />
+            <input type="file" accept="image/*" onchange="uploadLogo(event)" />
+            <button class="btn btn-outline btn-sm" onclick="resetLogo()">Reset Default Logo</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>💾 Backup / Transfer Data</h3>
+        <p style="font-size:12px; color:#555; margin-top:0;">
+          অন্য ডিভাইসে নেওয়ার জন্য JSON ফাইল এক্সপোর্ট বা ইমপোর্ট করতে পারেন।
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="exportJSON()">⬇️ Export Backup (.json)</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            ⬆️ Import Backup
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE ROSTER SHEET -->
+  <div class="sheet-wrapper">
+    <div id="rosterSheet" class="roster-sheet">
+      <div class="uni-header">
+        <div class="uni-logo-box" id="uniLogoBox"></div>
+        <div class="uni-title-box">
+          <div class="uni-bn">বাংলাদেশ মেডিক্যাল বিশ্ববিদ্যালয়</div>
+          <div class="uni-en">Bangladesh Medical University</div>
+          <div class="uni-dept">Department of Psychiatry</div>
+        </div>
+      </div>
+
+      <div class="roster-subtitle" id="rosterSubtitle"></div>
+
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th class="col-date">Date</th>
+            <th class="col-day">Day</th>
+            <th class="col-consultant">Name of Consultant</th>
+            <th class="col-designation">Designation</th>
+            <th class="col-residents">Name of Residents<br />(with the consultant)</th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved!</div>
+
+  <script>
+    // ======= DEFAULT DATA (From Reference Image) =======
+    const DEFAULT_TEACHERS = [
+      // 4 Professors (Duty on Saturdays)
+      { id: "t1", name: "Prof. Dr. Sultana Algin", designation: "Professor", defaultDay: "Sat" },
+      { id: "t2", name: "Prof. Dr. MMA Shalahuddin Qusar", designation: "Professor", defaultDay: "Sat" },
+      { id: "t3", name: "Prof. Dr. Nahid Mahjabin Morshed", designation: "Professor", defaultDay: "Sat" },
+      { id: "t4", name: "Prof. Dr. Mohammad Shamsul Ahsan", designation: "Professor", defaultDay: "Sat" },
+      // Remaining 6 Consultants (Sun - Thu)
+      { id: "t5", name: "Dr. Wasima Rahman", designation: "Associate Professor", defaultDay: "Sun" },
+      { id: "t6", name: "Dr. Sifat-E-Syed", designation: "Assistant Professor", defaultDay: "Mon" },
+      { id: "t7", name: "Dr. S M Atikur Rahman", designation: "Assistant Professor", defaultDay: "Tue" },
+      { id: "t8", name: "Dr. Akhter Mahmud", designation: "Assistant Professor", defaultDay: "Wed" },
+      { id: "t9", name: "Dr. Monirul Islam", designation: "Associate Professor", defaultDay: "Thu" },
+      { id: "t10", name: "Dr. Nafia Farzana Choudhury", designation: "Associate Professor", defaultDay: "Thu" }
+    ];
+
+    const DEFAULT_RESIDENTS = [
+      "Dr. Afsana", "Dr. Akib", "Dr. Amina", "Dr. Anamika", "Dr. Anannya",
+      "Dr. Apurbo", "Dr. Asif", "Dr. Babul", "Dr. Banna", "Dr. Dalim",
+      "Dr. Dia", "Dr. Faizunnesa", "Dr. Farzana", "Dr. Humaira", "Dr. Imad",
+      "Dr. Imtiaz", "Dr. Konika", "Dr. Mahjabin", "Dr. Mainul", "Dr. Maminul",
+      "Dr. Mehedi", "Dr. Monib", "Dr. Monika", "Dr. Monira", "Dr. Moumita",
+      "Dr. Mushfiq", "Dr. Nahid(R14)", "Dr. Nahid(R16)", "Dr. Noshin", "Dr. Nurin",
+      "Dr. Prajna", "Dr. Prima", "Dr. Pritilata", "Dr. R. Shafrin", "Dr. R. Wahed",
+      "Dr. Raisa", "Dr. Rajin", "Dr. Refat", "Dr. Rezowan", "Dr. Sadiqa",
+      "Dr. Saida", "Dr. Shabnam", "Dr. Shahidul", "Dr. Shahinur", "Dr. Shajal",
+      "Dr. Shamiha", "Dr. Shams", "Dr. Siam", "Dr. Smrity", "Dr. Sohel",
+      "Dr. Sumit", "Dr. Tama", "Dr. Tamanna", "Dr. Tarannum", "Dr. Tazin",
+      "Dr. Upal", "Dr. Yakub", "Dr. Zihad"
+    ];
+
+    const DEFAULT_SVG_LOGO = `
+      <svg viewBox="0 0 100 100" width="60" height="60" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 6 L88 22 V52 C88 74 68 89 50 95 C32 89 12 74 12 52 V22 Z" fill="#ffffff" stroke="#0b7a3e" stroke-width="4"/>
+        <circle cx="50" cy="48" r="24" fill="#e8f5ee" stroke="#0b7a3e" stroke-width="2"/>
+        <path d="M36 46 Q50 38 64 46 V60 Q50 53 36 60 Z" fill="#fff" stroke="#0b7a3e" stroke-width="2"/>
+        <line x1="50" y1="42" x2="50" y2="57" stroke="#0b7a3e" stroke-width="2"/>
+        <text x="50" y="21" font-size="8" font-weight="bold" text-anchor="middle" fill="#0b7a3e">BMU</text>
+        <text x="50" y="82" font-size="7" font-weight="bold" text-anchor="middle" fill="#0b7a3e">1998</text>
+      </svg>
+    `;
+
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    // ======= STATE =======
+    let teachers = JSON.parse(localStorage.getItem("bmu_psych_teachers")) || structuredClone(DEFAULT_TEACHERS);
+    let residents = JSON.parse(localStorage.getItem("bmu_psych_residents")) || [...DEFAULT_RESIDENTS];
+    let config = JSON.parse(localStorage.getItem("bmu_psych_config")) || {
+      location: "Building-1, room: 513",
+      time: "3.00 PM to 6.00 PM",
+      logoDataUrl: ""
+    };
+
+    let currentMonth = new Date().getMonth(); // 0-11
+    let currentYear = new Date().getFullYear();
+    let rosterData = []; // array of row objects for selected month
+
+    // ======= INIT =======
+    function init() {
+      const mSel = document.getElementById("monthSelect");
+      MONTH_NAMES.forEach((m, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = m;
+        mSel.appendChild(opt);
+      });
+
+      mSel.value = currentMonth;
+      document.getElementById("yearInput").value = currentYear;
+
+      mSel.addEventListener("change", () => {
+        currentMonth = parseInt(mSel.value, 10);
+        loadMonthRoster();
+      });
+
+      document.getElementById("yearInput").addEventListener("change", (e) => {
+        const y = parseInt(e.target.value, 10);
+        if (y >= 2020 && y <= 2050) {
+          currentYear = y;
+          loadMonthRoster();
+        }
+      });
+
+      document.getElementById("cfgLocation").value = config.location;
+      document.getElementById("cfgTime").value = config.time;
+      renderLogo();
+      renderManageLists();
+      loadMonthRoster();
+    }
+
+    function monthKey() {
+      return `bmu_psych_roster_${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+    }
+
+    function loadMonthRoster() {
+      const saved = localStorage.getItem(monthKey());
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      if (saved) {
+        rosterData = JSON.parse(saved);
+      } else {
+        rosterData = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(currentYear, currentMonth, d);
+          const dayName = DAY_SHORT[dt.getDay()];
+          const isFri = dayName === "Fri";
+          rosterData.push({
+            dayNum: d,
+            dateStr: `${String(d).padStart(2, "0")}/${String(currentMonth + 1).padStart(2, "0")}/${currentYear}`,
+            dayName: dayName,
+            isFriday: isFri,
+            isHoliday: false,
+            consultantName: "",
+            designation: "",
+            residents: []
+          });
+        }
+      }
+
+      updateSubtitle();
+      renderTable();
+      renderSummary();
+    }
+
+    function updateSubtitle() {
+      const shortYear = String(currentYear).slice(-2);
+      const mName = MONTH_NAMES[currentMonth];
+      document.getElementById("rosterSubtitle").textContent =
+        `Specialized Evening Duty Roster, Dept. of Psychiatry, ${config.location}, ${mName} -${shortYear}, Time: ${config.time}`;
+    }
+
+    // ======= RENDER TABLE =======
+    function renderTable() {
+      const tbody = document.getElementById("rosterBody");
+      tbody.innerHTML = "";
+
+      // Compute resident counts for dropdown hints
+      const resCounts = getResidentCounts();
+
+      rosterData.forEach((row, idx) => {
+        const isOff = row.isFriday || row.isHoliday;
+        const tr = document.createElement("tr");
+        if (isOff) tr.className = "row-off";
+
+        // 1. Date
+        const tdDate = document.createElement("td");
+        tdDate.className = "col-date" + (isOff ? " text-red" : "");
+        tdDate.textContent = row.dateStr;
+        tr.appendChild(tdDate);
+
+        // 2. Day
+        const tdDay = document.createElement("td");
+        tdDay.className = "col-day" + (isOff ? " text-red" : "");
+        const dayDisplay = row.isHoliday && !row.isFriday ? `${row.dayName}(Holiday)` : row.dayName;
+
+        let dayHtml = `<span>${dayDisplay}</span>`;
+        if (!row.isFriday) {
+          dayHtml += `
+            <div class="no-print">
+              <label class="holiday-toggle">
+                <input type="checkbox" ${row.isHoliday ? "checked" : ""} onchange="toggleHoliday(${idx}, this.checked)" />
+                Holiday
+              </label>
+            </div>
+          `;
+        }
+        tdDay.innerHTML = dayHtml;
+        tr.appendChild(tdDay);
+
+        // 3. Consultant
+        const tdCons = document.createElement("td");
+        tdCons.className = "col-consultant";
+        if (isOff) {
+          tdCons.innerHTML = "";
+        } else {
+          const printSpan = `<span class="print-only">${escapeHtml(row.consultantName)}</span>`;
+          let options = `<option value="">-- Select Consultant --</option>`;
+          teachers.forEach(t => {
+            const sel = t.name === row.consultantName ? "selected" : "";
+            options += `<option value="${escapeHtml(t.name)}" ${sel}>${escapeHtml(t.name)}</option>`;
+          });
+          // Keep custom name if teacher was deleted
+          if (row.consultantName && !teachers.some(t => t.name === row.consultantName)) {
+            options += `<option value="${escapeHtml(row.consultantName)}" selected>${escapeHtml(row.consultantName)}</option>`;
+          }
+          tdCons.innerHTML = `
+            ${printSpan}
+            <select class="cell-select no-print" onchange="setConsultant(${idx}, this.value)">
+              ${options}
+            </select>
+          `;
+        }
+        tr.appendChild(tdCons);
+
+        // 4. Designation
+        const tdDesig = document.createElement("td");
+        tdDesig.className = "col-designation";
+        tdDesig.textContent = isOff ? "" : row.designation;
+        tr.appendChild(tdDesig);
+
+        // 5. Residents
+        const tdRes = document.createElement("td");
+        tdRes.className = "col-residents";
+        if (isOff) {
+          tdRes.innerHTML = "";
+        } else {
+          const joinedNames = row.residents.join(", ");
+          const printSpan = `<span class="print-only">${escapeHtml(joinedNames)}</span>`;
+
+          let chipsHtml = row.residents.map((r, rIdx) => `
+            <span class="res-chip">
+              ${escapeHtml(r)}
+              <button type="button" onclick="removeResidentFromRow(${idx}, ${rIdx})" title="Remove">×</button>
+            </span>
+          `).join("");
+
+          let resOptions = `<option value="">+ Add Resident...</option>`;
+          const sortedResidents = [...residents].sort((a, b) => a.localeCompare(b));
+          sortedResidents.forEach(r => {
+            if (!row.residents.includes(r)) {
+              const cnt = resCounts[r] || 0;
+              resOptions += `<option value="${escapeHtml(r)}">${escapeHtml(r)} (${cnt})</option>`;
+            }
+          });
+          resOptions += `<option value="__CUSTOM__">✏️ Type New Name...</option>`;
+
+          tdRes.innerHTML = `
+            ${printSpan}
+            <div class="resident-chips no-print">
+              ${chipsHtml}
+              <div class="res-add-wrap">
+                <select class="res-add-select" onchange="addResidentToRow(${idx}, this)">
+                  ${resOptions}
+                </select>
+              </div>
+            </div>
+          `;
+        }
+        tr.appendChild(tdRes);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ======= ROW ACTIONS =======
+    function toggleHoliday(idx, checked) {
+      rosterData[idx].isHoliday = checked;
+      if (checked) {
+        rosterData[idx].consultantName = "";
+        rosterData[idx].designation = "";
+        rosterData[idx].residents = [];
+      }
+      saveRoster(false);
+      renderTable();
+      renderSummary();
+    }
+
+    function setConsultant(idx, name) {
+      rosterData[idx].consultantName = name;
+      const found = teachers.find(t => t.name === name);
+      rosterData[idx].designation = found ? found.designation : "";
+      saveRoster(false);
+      renderTable();
+      renderSummary();
+    }
+
+    function addResidentToRow(idx, selectEl) {
+      let val = selectEl.value;
+      if (!val) return;
+
+      if (val === "__CUSTOM__") {
+        const custom = prompt("নতুন রেসিডেন্টের নাম লিখুন (যেমন: Dr. Arif):");
+        if (!custom || !custom.trim()) {
+          selectEl.value = "";
+          return;
+        }
+        val = custom.trim();
+        if (!residents.includes(val)) {
+          residents.push(val);
+          localStorage.setItem("bmu_psych_residents", JSON.stringify(residents));
+          renderManageLists();
+        }
+      }
+
+      if (!rosterData[idx].residents.includes(val)) {
+        rosterData[idx].residents.push(val);
+      }
+      saveRoster(false);
+      renderTable();
+      renderSummary();
+    }
+
+    function removeResidentFromRow(idx, resIdx) {
+      rosterData[idx].residents.splice(resIdx, 1);
+      saveRoster(false);
+      renderTable();
+      renderSummary();
+    }
+
+    // ======= AUTO-FILL TEACHERS =======
+    function autoFillTeachers() {
+      const profs = teachers.filter(t => t.designation === "Professor");
+      const others = teachers.filter(t => t.designation !== "Professor");
+
+      if (profs.length === 0) {
+        alert("কমপক্ষে ১ জন Professor লিস্টে থাকা প্রয়োজন।");
+        return;
+      }
+
+      let profIndex = 0;
+      const dayCounters = { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0 };
+      let fallbackOtherIdx = 0;
+
+      rosterData.forEach(row => {
+        if (row.isFriday || row.isHoliday) return;
+
+        if (row.dayName === "Sat") {
+          // 4 Professors rotate on Saturdays
+          const prof = profs[profIndex % profs.length];
+          row.consultantName = prof.name;
+          row.designation = prof.designation;
+          profIndex++;
+        } else {
+          // Remaining 6 teachers for Sun-Thu
+          const dayTeachers = others.filter(t => t.defaultDay === row.dayName);
+          if (dayTeachers.length > 0) {
+            const cIdx = dayCounters[row.dayName] % dayTeachers.length;
+            const chosen = dayTeachers[cIdx];
+            row.consultantName = chosen.name;
+            row.designation = chosen.designation;
+            dayCounters[row.dayName]++;
+          } else if (others.length > 0) {
+            const chosen = others[fallbackOtherIdx % others.length];
+            row.consultantName = chosen.name;
+            row.designation = chosen.designation;
+            fallbackOtherIdx++;
+          }
+        }
+      });
+
+      saveRoster(true);
+      renderTable();
+      renderSummary();
+      showToast("Teachers Auto-Filled! (Sat = Professors)");
+    }
+
+    function clearCurrentMonth() {
+      if (!confirm(`${MONTH_NAMES[currentMonth]} ${currentYear}-এর সব এন্ট্রি মুছে ফেলতে চান?`)) return;
+      localStorage.removeItem(monthKey());
+      loadMonthRoster();
+      showToast("Month cleared!");
+    }
+
+    // ======= MANAGE TEACHERS & RESIDENTS =======
+    function renderManageLists() {
+      const tBox = document.getElementById("teacherListBox");
+      tBox.innerHTML = teachers.map((t, i) => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(t.name)}</strong><br/>
+            <span class="badge ${t.designation === 'Professor' ? 'badge-prof' : ''}">${escapeHtml(t.designation)}</span>
+            <span style="font-size:11px; color:#666;">Default: ${t.defaultDay || 'Any'}</span>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${i})">Delete</button>
+        </div>
+      `).join("");
+
+      const rBox = document.getElementById("residentListBox");
+      const sorted = [...residents].sort((a, b) => a.localeCompare(b));
+      rBox.innerHTML = sorted.map(r => `
+        <div class="list-item">
+          <span>${escapeHtml(r)}</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteResident('${escapeAttr(r)}')">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    function addTeacher() {
+      const name = document.getElementById("newTeacherName").value.trim();
+      const desig = document.getElementById("newTeacherDesig").value;
+      const defaultDay = document.getElementById("newTeacherDefaultDay").value;
+      if (!name) return alert("Teacher name লিখুন!");
+
+      teachers.push({ id: "t" + Date.now(), name, designation: desig, defaultDay });
+      localStorage.setItem("bmu_psych_teachers", JSON.stringify(teachers));
+      document.getElementById("newTeacherName").value = "";
+      renderManageLists();
+      renderTable();
+      showToast("Teacher added!");
+    }
+
+    function deleteTeacher(idx) {
+      if (!confirm("এই Teacher-কে লিস্ট থেকে বাদ দিতে চান?")) return;
+      teachers.splice(idx, 1);
+      localStorage.setItem("bmu_psych_teachers", JSON.stringify(teachers));
+      renderManageLists();
+      renderTable();
+    }
+
+    function addResident() {
+      const input = document.getElementById("newResidentName");
+      const name = input.value.trim();
+      if (!name) return;
+      if (!residents.includes(name)) {
+        residents.push(name);
+        localStorage.setItem("bmu_psych_residents", JSON.stringify(residents));
+        input.value = "";
+        renderManageLists();
+        renderTable();
+        renderSummary();
+        showToast("Resident added!");
+      } else {
+        alert("এই নামটি আগে থেকেই আছে!");
+      }
+    }
+
+    function deleteResident(name) {
+      if (!confirm(`${name}-কে মাস্টার লিস্ট থেকে বাদ দিতে চান?`)) return;
+      residents = residents.filter(r => r !== name);
+      localStorage.setItem("bmu_psych_residents", JSON.stringify(residents));
+      renderManageLists();
+      renderTable();
+      renderSummary();
+    }
+
+    // ======= DUTY SUMMARY =======
+    function getResidentCounts() {
+      const counts = {};
+      residents.forEach(r => counts[r] = 0);
+      rosterData.forEach(row => {
+        if (row.isFriday || row.isHoliday) return;
+        row.residents.forEach(r => {
+          counts[r] = (counts[r] || 0) + 1;
+        });
+      });
+      return counts;
+    }
+
+    function renderSummary() {
+      const tCounts = {};
+      teachers.forEach(t => tCounts[t.name] = 0);
+      rosterData.forEach(row => {
+        if (!row.isFriday && !row.isHoliday && row.consultantName) {
+          tCounts[row.consultantName] = (tCounts[row.consultantName] || 0) + 1;
+        }
+      });
+
+      document.getElementById("teacherSummaryBox").innerHTML = Object.entries(tCounts)
+        .map(([name, cnt]) => `
+          <div class="list-item">
+            <span>${escapeHtml(name)}</span>
+            <span class="badge">${cnt} day(s)</span>
+          </div>
+        `).join("");
+
+      const rCounts = getResidentCounts();
+      const sortedRes = Object.entries(rCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      document.getElementById("residentSummaryBox").innerHTML = sortedRes
+        .map(([name, cnt]) => `
+          <div class="list-item">
+            <span>${escapeHtml(name)}</span>
+            <span class="badge ${cnt > 0 ? 'badge-prof' : ''}">${cnt} duty</span>
+          </div>
+        `).join("");
+    }
+
+    // ======= SAVE, LOGO, CONFIG & BACKUP =======
+    function saveRoster(showNotification = true) {
+      localStorage.setItem(monthKey(), JSON.stringify(rosterData));
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById("saveStatusText").textContent = `Saved at ${now}`;
+      if (showNotification) showToast("Roster Saved Successfully!");
+    }
+
+    function saveConfig() {
+      config.location = document.getElementById("cfgLocation").value.trim();
+      config.time = document.getElementById("cfgTime").value.trim();
+      localStorage.setItem("bmu_psych_config", JSON.stringify(config));
+      updateSubtitle();
+      showToast("Settings Updated!");
+    }
+
+    function renderLogo() {
+      const box = document.getElementById("uniLogoBox");
+      if (config.logoDataUrl) {
+        box.innerHTML = `<img src="${config.logoDataUrl}" alt="BMU Logo" />`;
+      } else {
+        box.innerHTML = DEFAULT_SVG_LOGO;
+      }
+    }
+
+    function uploadLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        config.logoDataUrl = e.target.result;
+        localStorage.setItem("bmu_psych_config", JSON.stringify(config));
+        renderLogo();
+        showToast("Logo Uploaded!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogo() {
+      config.logoDataUrl = "";
+      localStorage.setItem("bmu_psych_config", JSON.stringify(config));
+      renderLogo();
+      showToast("Default Logo Restored!");
+    }
+
+    function exportJSON() {
+      const payload = {
+        teachers,
+        residents,
+        config,
+        monthKey: monthKey(),
+        rosterData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `BMU_Psychiatry_Roster_${currentYear}_${currentMonth + 1}.json`;
+      a.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.teachers) {
+            teachers = data.teachers;
+            localStorage.setItem("bmu_psych_teachers", JSON.stringify(teachers));
+          }
+          if (data.residents) {
+            residents = data.residents;
+            localStorage.setItem("bmu_psych_residents", JSON.stringify(residents));
+          }
+          if (data.config) {
+            config = data.config;
+            localStorage.setItem("bmu_psych_config", JSON.stringify(config));
+          }
+          if (data.monthKey && data.rosterData) {
+            localStorage.setItem(data.monthKey, JSON.stringify(data.rosterData));
+          }
+          renderLogo();
+          renderManageLists();
+          loadMonthRoster();
+          showToast("Backup Imported!");
+        } catch (err) {
+          alert("Invalid JSON file!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ======= DIRECT PDF DOWNLOAD =======
+    function downloadPDF() {
+      if (typeof html2pdf === "undefined") {
+        alert("ইন্টারনেট সংযোগ না থাকায় সরাসরি PDF জেনারেট করা যায়নি। অনুগ্রহ করে 'Print / Save PDF' বাটন ব্যবহার করে Save as PDF করুন।");
+        window.print();
+        return;
+      }
+
+      document.body.classList.add("pdf-exporting");
+      const element = document.getElementById("rosterSheet");
+      const mName = MONTH_NAMES[currentMonth];
+      const opt = {
+        margin: [6, 7, 6, 7],
+        filename: `Psychiatry_Roster_${mName}_${currentYear}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        document.body.classList.remove("pdf-exporting");
+        showToast("PDF Downloaded!");
+      }).catch(() => {
+        document.body.classList.remove("pdf-exporting");
+        window.print();
+      });
+    }
+
+    // ======= HELPERS =======
+    function togglePanel(id) {
+      const el = document.getElementById(id);
+      const isOpen = el.classList.contains("open");
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("open"));
+      if (!isOpen) el.classList.add("open");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\\'");
+    }
+
+    init();
+  </script>
+</body>
+</html>
